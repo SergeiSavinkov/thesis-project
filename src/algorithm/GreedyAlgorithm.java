@@ -1,5 +1,11 @@
+package algorithm;
+
 import java.util.ArrayList;
 import java.util.List;
+
+import evaluation.GraphEvaluator;
+import model.Edge;
+import model.Graph;
 
 public class GreedyAlgorithm {
     private final GraphEvaluator evaluator;
@@ -11,7 +17,7 @@ public class GreedyAlgorithm {
     public List<Edge> run(Graph graph, List<Edge> potentialConnections, int maxConnections) {
         List<Edge> selectedConnections = new ArrayList<>();
 
-        long currentCost = evaluator.calculateCost(graph);
+        double currentCost = evaluator.calculateCost(graph);
 
         System.out.println("\nGREEDY ALGORITHM");
         System.out.println("Initial cost: " + currentCost);
@@ -19,7 +25,7 @@ public class GreedyAlgorithm {
         for (int iteration = 0; iteration < maxConnections; iteration++) {
 
             Edge bestEdge = null;
-            long bestCost = currentCost;
+            double bestCost = currentCost;
 
             // check every potential connection
             for (Edge candidate : potentialConnections) {
@@ -32,10 +38,10 @@ public class GreedyAlgorithm {
                 Graph temporaryGraph = graph.copy();
 
                 // candidate connection
-                temporaryGraph.addConnection(candidate.getFrom(), candidate.getTo(), candidate.getTravelTime());
+                temporaryGraph.addConnection(candidate.getFrom(), candidate.getTo(), candidate.getWeight());
 
-                long newCost = evaluator.calculateCost(temporaryGraph);
-                System.out.println("Testing " + candidate + " -> Cost: " + newCost);
+                double newCost = evaluator.calculateCost(temporaryGraph);
+                // System.out.println("Testing " + candidate + " -> Cost: " + newCost);
 
                 if (newCost < bestCost) {
                     bestCost = newCost;
@@ -49,7 +55,7 @@ public class GreedyAlgorithm {
             }
 
             // adding permanent connection to the graph copy
-            graph.addConnection(bestEdge.getFrom(), bestEdge.getTo(), bestEdge.getTravelTime());
+            graph.addConnection(bestEdge.getFrom(), bestEdge.getTo(), bestEdge.getWeight());
 
             selectedConnections.add(bestEdge);
 

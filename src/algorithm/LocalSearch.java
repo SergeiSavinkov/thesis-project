@@ -1,4 +1,10 @@
+package algorithm;
+
 import java.util.List;
+
+import evaluation.GraphEvaluator;
+import model.Edge;
+import model.Graph;
 
 public class LocalSearch {
 
@@ -9,7 +15,7 @@ public class LocalSearch {
     }
 
     public void improve(Graph graph, List<Edge> selectedConnections, List<Edge> remainingCandidates) {
-        long currentCost = evaluator.calculateCost(graph);
+        double currentCost = evaluator.calculateCost(graph);
 
         System.out.println("\nLOCAL SEARCH");
         System.out.println("Starting cost: " + currentCost);
@@ -19,7 +25,7 @@ public class LocalSearch {
         while (improved) {
             improved = false;
 
-            long bestCost = currentCost;
+            double bestCost = currentCost;
             Edge bestOldEdge = null; //
             Edge bestNewEdge = null; //
             int bestIndex = -1;
@@ -27,7 +33,6 @@ public class LocalSearch {
             // replace selected connection
             for (int i = 0; i < selectedConnections.size(); i++) {
                 Edge olEdge = selectedConnections.get(i);
-
 
                 for (Edge candidate : remainingCandidates) {
                     Graph temporaryGraph = graph.copy();
@@ -39,12 +44,13 @@ public class LocalSearch {
                     }
 
                     // new connection
-                    temporaryGraph.addConnection(candidate.getFrom(), candidate.getTo(), candidate.getTravelTime());
+                    temporaryGraph.addConnection(candidate.getFrom(), candidate.getTo(), candidate.getWeight());
 
                     // new cost
-                    long newCost = evaluator.calculateCost(temporaryGraph);
+                    double newCost = evaluator.calculateCost(temporaryGraph);
 
-                    System.out.println("Replace " + olEdge + " with " + candidate + " -> cost: " + newCost);
+                    // System.out.println("Replace " + olEdge + " with " + candidate + " -> cost: "
+                    // + (Math.round(newCost * 100.0) / 100.0));
 
                     // best connection
                     if (newCost < bestCost) {
@@ -59,8 +65,8 @@ public class LocalSearch {
             if (bestNewEdge != null) {
                 graph.removeConnection(bestOldEdge.getFrom(), bestOldEdge.getTo());
 
-                graph.addConnection(bestNewEdge.getFrom(), bestNewEdge.getTo(), bestNewEdge.getTravelTime());
-                
+                graph.addConnection(bestNewEdge.getFrom(), bestNewEdge.getTo(), bestNewEdge.getWeight());
+
                 selectedConnections.set(bestIndex, bestNewEdge);
 
                 remainingCandidates.remove(bestNewEdge);

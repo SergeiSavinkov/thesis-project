@@ -1,3 +1,5 @@
+package evaluation;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -5,27 +7,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 
+import model.Edge;
+import model.Graph;
+
 public class GraphEvaluator {
-    public long dijkstra(Graph graph, String start, String end) {
-        
+    public double dijkstra(Graph graph, String start, String end) {
+
         // save shortest path to all stations
-        Map<String, Long> dist = new HashMap<>();
-        
+        Map<String, Double> dist = new HashMap<>();
+
         for (String station : graph.getStations()) {
-            dist.put(station, Long.MAX_VALUE);
+            dist.put(station, Double.POSITIVE_INFINITY);
         }
 
-        dist.put(start, 0L);
+        dist.put(start, 0.0);
 
-        PriorityQueue<StationDistance> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a.distance));
+        PriorityQueue<StationDistance> pq = new PriorityQueue<>(Comparator.comparingDouble(a -> a.distance));
 
         pq.offer(new StationDistance(0, start));
 
         while (!pq.isEmpty()) {
             StationDistance current = pq.poll();
 
-            long currentDist = current.distance;
-            String station = current.station; 
+            double currentDist = current.distance;
+            String station = current.station;
 
             if (currentDist > dist.get(station)) {
                 continue;
@@ -37,9 +42,9 @@ public class GraphEvaluator {
 
             for (Edge edge : graph.getConnectionsFrom(station)) {
                 String neighbor = edge.getTo();
-                int weight = edge.getTravelTime();
+                double weight = edge.getWeight();
 
-                long newDist = currentDist + weight;
+                double newDist = currentDist + weight;
 
                 if (newDist < dist.get(neighbor)) {
                     dist.put((neighbor), newDist);
@@ -48,26 +53,25 @@ public class GraphEvaluator {
                 }
             }
         }
-        return dist.getOrDefault(end, Long.MAX_VALUE);
+        return dist.getOrDefault(end, Double.POSITIVE_INFINITY);
     }
-
 
     private static class StationDistance {
         String station;
-        long distance;
+        double distance;
 
-        StationDistance(long distance, String station) {
+        StationDistance(double distance, String station) {
             this.station = station;
             this.distance = distance;
         }
     }
 
-    public long calculateCost(Graph graph) {
+    public double calculateCost(Graph graph) {
         List<String> stations = new ArrayList<>(graph.getStations());
 
-        long totalCost = 0;
+        double totalCost = 0;
 
-        // check unique for each pair 
+        // check unique for each pair
         for (int i = 0; i < stations.size(); i++) {
             for (int j = i + 1; j < stations.size(); j++) {
 
@@ -75,9 +79,9 @@ public class GraphEvaluator {
                 String to = stations.get(j);
 
                 // Shortest path between stations
-                long distance = dijkstra(graph, from, to);
+                double distance = dijkstra(graph, from, to);
 
-                if (distance == Long.MAX_VALUE) {
+                if (Double.isInfinite(distance)) {
                     throw new IllegalStateException("No path between " + from + " and " + to);
                 }
 
@@ -85,6 +89,6 @@ public class GraphEvaluator {
             }
         }
 
-        return totalCost;
+        return Math.round(totalCost * 100.0) / 100.0;
     }
 }

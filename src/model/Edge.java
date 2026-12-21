@@ -1,12 +1,14 @@
+package model;
+
 public class Edge {
     private final String from;
     private final String to;
-    private final int travelTime;
+    private final double weight;
 
-    public Edge(String from, String to, int travelTime) {
+    public Edge(String from, String to, double weight) {
         this.from = from;
         this.to = to;
-        this.travelTime = travelTime;
+        this.weight = weight;
     }
 
     public String getFrom() {
@@ -17,13 +19,13 @@ public class Edge {
         return to;
     }
 
-    public int getTravelTime() {
-        return travelTime;
+    public double getWeight() {
+        return weight;
     }
 
     @Override
     public String toString() {
-        return from + " -- " + to + " (" + travelTime + " min)";
+        return from + " -- " + to + " (" + weight + ")";
     }
-    
+
 }

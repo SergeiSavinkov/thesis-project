@@ -1,3 +1,5 @@
+package model;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -7,6 +9,7 @@ import java.util.Set;
 
 public class Graph {
     private final Map<String, List<Edge>> adjacencyList = new HashMap<>();
+    private final Map<String, Station> stations = new HashMap<>(); // stations information and coordinates
 
     public void addStation(String station) {
         if (!adjacencyList.containsKey(station)) {
@@ -14,12 +17,18 @@ public class Graph {
         }
     }
 
-    public void addConnection(String from, String to, int travelTime) {
+    public void addStation(Station station) {
+        stations.put(station.getId(), station);
+
+        adjacencyList.putIfAbsent(station.getId(), new ArrayList<>());
+    }
+
+    public void addConnection(String from, String to, double weight) {
         addStation(from);
         addStation(to);
 
-        Edge edge1 = new Edge(from, to, travelTime);
-        Edge edge2 = new Edge(to, from, travelTime);
+        Edge edge1 = new Edge(from, to, weight);
+        Edge edge2 = new Edge(to, from, weight);
 
         adjacencyList.get(from).add(edge1);
         adjacencyList.get(to).add(edge2);
@@ -28,22 +37,19 @@ public class Graph {
     // delete connection for local search
     public void removeConnection(String from, String to) {
         adjacencyList.get(from).removeIf(
-            edge -> edge.getTo().equals(to)
-        );
+                edge -> edge.getTo().equals(to));
 
         adjacencyList.get(to).removeIf(
-            edge -> edge.getTo().equals(from)
-        );
+                edge -> edge.getTo().equals(from));
     }
-
 
     // check connection
     public boolean hasConnection(String from, String to) {
         return adjacencyList.getOrDefault(from, Collections.emptyList())
-            .stream()
-            .anyMatch(edge -> edge.getTo().equals(to));
+                .stream()
+                .anyMatch(edge -> edge.getTo().equals(to));
     }
-  
+
     // return all stations
     public Set<String> getStations() {
         return adjacencyList.keySet();
@@ -54,8 +60,7 @@ public class Graph {
         return adjacencyList.getOrDefault(station, Collections.emptyList());
     }
 
-
-    // creating graph copy for changing something 
+    // creating graph copy for changing something
     public Graph copy() {
         Graph newGraph = new Graph();
 
@@ -66,7 +71,7 @@ public class Graph {
         for (String station : adjacencyList.keySet()) {
             for (Edge edge : adjacencyList.get(station)) {
                 if (station.compareTo(edge.getTo()) < 0) {
-                    newGraph.addConnection(edge.getFrom(), edge.getTo(), edge.getTravelTime());
+                    newGraph.addConnection(edge.getFrom(), edge.getTo(), edge.getWeight());
                 }
             }
         }
@@ -77,5 +82,13 @@ public class Graph {
         for (String station : adjacencyList.keySet()) {
             System.out.println(station + " -> " + adjacencyList.get(station));
         }
+    }
+
+    public Station getStation(String id) {
+        return stations.get(id);
+    }
+
+    public Map<String, Station> getStationData() {
+        return Collections.unmodifiableMap(stations);
     }
 }
