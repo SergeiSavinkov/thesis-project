@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 import algorithm.CandidateGenerator;
@@ -5,6 +6,7 @@ import algorithm.GreedyAlgorithm;
 import algorithm.LocalSearch;
 import evaluation.GraphEvaluator;
 import io.CSVReader;
+import io.GraphExporter;
 import model.Edge;
 import model.Graph;
 
@@ -48,6 +50,7 @@ public class Main {
             int maxConnections = 5;
 
             List<Edge> selected = greedy.run(graph, candidates, maxConnections);
+            List<Edge> greedySelected = new ArrayList<>(selected);
 
             System.out.println("\nGreedy results");
             System.out.println("Selected connections: " + selected.size());
@@ -55,6 +58,10 @@ public class Main {
 
             LocalSearch localSearch = new LocalSearch(evaluator);
             localSearch.improve(graph, selected, candidates);
+
+            GraphExporter exporter = new GraphExporter();
+
+            exporter.exportChanges(greedySelected, selected, "results/graph_changes.csv");
 
         } catch (Exception e) {
             e.printStackTrace();
